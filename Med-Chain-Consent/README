@@ -1,0 +1,289 @@
+# SecureHealth Clinical Data Management Contract
+
+A comprehensive blockchain-based smart contract built on the Stacks blockchain using Clarity language for secure clinical data sharing between healthcare institutions while ensuring patient privacy, consent management, and regulatory compliance.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Installation](#installation)
+- [Contract Functions](#contract-functions)
+- [Data Structures](#data-structures)
+- [Error Codes](#error-codes)
+- [Configuration Constants](#configuration-constants)
+- [Usage Examples](#usage-examples)
+
+## Overview
+SecureHealth is a decentralized clinical data management solution that enables healthcare providers to securely store, share, and access patient medical records on the blockchain. The contract implements granular access controls, patient-driven consent management, and comprehensive audit trails to ensure HIPAA-compliant data handling.
+
+## Features
+
+- **Patient Registration & Management**: Secure patient onboarding with privacy settings
+- **Healthcare Provider Registry**: Verified medical institution registration with license validation
+- **Consent Management System**: Granular, time-bound patient consent for data sharing
+- **Clinical Data Repository**: Encrypted medical record storage with sensitivity levels
+- **Comprehensive Audit Trail**: Immutable logging of all data access events
+- **Emergency Controls**: Administrative functions for urgent consent revocation
+- **Privacy Controls**: Configurable privacy levels for patient data
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    SecureHealth Contract                        │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │   Patient   │  │  Provider   │  │   Clinical Data         │  │
+│  │  Registry   │  │  Registry   │  │   Repository            │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────────┐  ┌───────────────────────────────┐ │
+│  │   Consent Management    │  │      System Audit Trail       │ │
+│  │       Registry          │  │                               │ │
+│  └─────────────────────────┘  └───────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Installation
+
+### Prerequisites
+
+- [Clarinet](https://github.com/hirosystems/clarinet) - Clarity development environment
+- [Stacks CLI](https://docs.stacks.co/references/stacks-cli) - For deployment
+
+### Setup
+
+1. Clone the repository:
+```bash
+git clone https://github.com/your-repo/securehealth.git
+cd securehealth
+```
+
+2. Initialize Clarinet project:
+```bash
+clarinet new securehealth
+```
+
+3. Add the contract to your project:
+```bash
+cp Health-Data-Vault.clar contracts/
+```
+
+4. Run tests:
+```bash
+clarinet test
+```
+
+5. Deploy to testnet:
+```bash
+clarinet deploy --testnet
+```
+
+## Contract Functions
+
+### Patient Management
+
+| Function | Type | Description |
+|----------|------|-------------|
+| `registerNewPatient` | Public | Register a new patient with basic information |
+| `updatePatientPrivacySettings` | Public | Update patient's privacy level (0-3) |
+| `getPatientProfile` | Read-only | Retrieve patient profile information |
+
+### Healthcare Provider Management
+
+| Function | Type | Description |
+|----------|------|-------------|
+| `registerHealthcareInstitution` | Public | Register a new healthcare provider |
+| `verifyHealthcareProvider` | Public | Admin function to verify a provider |
+| `suspendHealthcareProvider` | Public | Admin function to suspend a provider |
+| `getHealthcareProviderProfile` | Read-only | Retrieve provider profile information |
+
+### Consent Management
+
+| Function | Type | Description |
+|----------|------|-------------|
+| `grantDataAccessConsent` | Public | Patient grants consent to a provider |
+| `revokeDataAccessConsent` | Public | Patient revokes consent from a provider |
+| `getConsentDetails` | Read-only | Retrieve consent details |
+| `checkConsentAuthorization` | Read-only | Verify if consent is valid |
+
+### Clinical Data Management
+
+| Function | Type | Description |
+|----------|------|-------------|
+| `storeClinicalDataRecord` | Public | Store a new clinical record |
+| `accessClinicalDataRecord` | Public | Access a clinical record (requires consent) |
+| `getClinicalRecordMetadata` | Read-only | Retrieve record metadata |
+
+### Administrative Functions
+
+| Function | Type | Description |
+|----------|------|-------------|
+| `emergencyRevokeAllConsents` | Public | Emergency revocation of all consents |
+| `getContractStatistics` | Read-only | Get contract-wide statistics |
+| `getAuditLogEntry` | Read-only | Retrieve specific audit log entry |
+
+## Data Structures
+
+### PatientRegistry
+```clarity
+{
+  walletPrincipal: principal,
+  patientFullName: (string-ascii 128),
+  birthDateTimestamp: uint,
+  registrationBlockHeight: uint,
+  accountStatus: bool,
+  privacySettings: uint
+}
+```
+
+### HealthcareProviderRegistry
+```clarity
+{
+  institutionWallet: principal,
+  institutionName: (string-ascii 128),
+  medicalLicenseId: (string-ascii 64),
+  registrationBlockHeight: uint,
+  verificationStatus: bool,
+  operationalStatus: bool,
+  specializationCodes: (list 5 (string-ascii 16))
+}
+```
+
+### ClinicalDataRepository
+```clarity
+{
+  patientIdentifier: (string-ascii 64),
+  attendingProviderId: (string-ascii 64),
+  dataContentHash: (buff 32),
+  medicalDataCategory: (string-ascii 32),
+  recordCreationTimestamp: uint,
+  encryptionEnabled: bool,
+  additionalMetadata: (string-ascii 256),
+  dataSensitivityLevel: uint
+}
+```
+
+### PatientConsentRegistry
+```clarity
+{
+  authorizationGranted: bool,
+  consentGrantedTimestamp: uint,
+  consentExpirationTimestamp: uint,
+  permittedDataCategories: (list 10 (string-ascii 32)),
+  consentRevocableStatus: bool,
+  consentScopeLevel: uint
+}
+```
+
+### SystemAuditTrail
+```clarity
+{
+  subjectPatientId: (string-ascii 64),
+  accessingProviderId: (string-ascii 64),
+  accessedClinicalRecord: (string-ascii 64),
+  accessEventTimestamp: uint,
+  operationPerformed: (string-ascii 16),
+  accessResultStatus: (string-ascii 16)
+}
+```
+
+## Error Codes
+
+### Authentication & Authorization Errors (u100-u102)
+| Code | Constant | Description |
+|------|----------|-------------|
+| u100 | ERR-UNAUTHORIZED-ACCESS | Caller lacks authorization |
+| u101 | ERR-INSUFFICIENT-PERMISSIONS | Insufficient permission level |
+| u102 | ERR-INVALID-CALLER | Invalid transaction sender |
+
+### Data Validation Errors (u200-u204)
+| Code | Constant | Description |
+|------|----------|-------------|
+| u200 | ERR-INVALID-PATIENT-DATA | Patient data validation failed |
+| u201 | ERR-INVALID-PROVIDER-DATA | Provider data validation failed |
+| u202 | ERR-INVALID-CLINICAL-DATA | Clinical data validation failed |
+| u203 | ERR-MALFORMED-PARAMETERS | Malformed input parameters |
+| u204 | ERR-EMPTY-REQUIRED-FIELD | Required field is empty |
+
+### Entity Management Errors (u300-u305)
+| Code | Constant | Description |
+|------|----------|-------------|
+| u300 | ERR-PATIENT-NOT-FOUND | Patient does not exist |
+| u301 | ERR-PROVIDER-NOT-REGISTERED | Provider not registered |
+| u302 | ERR-PROVIDER-NOT-VERIFIED | Provider not verified |
+| u303 | ERR-CLINICAL-RECORD-NOT-FOUND | Clinical record not found |
+| u304 | ERR-ENTITY-ALREADY-EXISTS | Entity already registered |
+| u305 | ERR-ENTITY-INACTIVE | Entity is inactive |
+
+### Consent Management Errors (u400-u403)
+| Code | Constant | Description |
+|------|----------|-------------|
+| u400 | ERR-CONSENT-NOT-GRANTED | No consent exists |
+| u401 | ERR-CONSENT-EXPIRED | Consent has expired |
+| u402 | ERR-CONSENT-ALREADY-REVOKED | Consent already revoked |
+| u403 | ERR-CONSENT-NOT-REVOCABLE | Consent cannot be revoked |
+
+## Configuration Constants
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| MAXIMUM-CONSENT-DURATION | 52,560 blocks | ~1 year maximum consent |
+| MINIMUM-CONSENT-DURATION | 144 blocks | ~1 day minimum consent |
+| MAXIMUM-DATA-TYPES-PER-CONSENT | 10 | Max data categories per consent |
+| AUDIT-LOG-RETENTION-PERIOD | 2,102,400 blocks | ~4 years audit retention |
+
+## Usage Examples
+
+### Register a New Patient
+```clarity
+(contract-call? .Health-Data-Vault registerNewPatient 
+  "PAT-001" 
+  "John Doe" 
+  u1609459200
+)
+```
+
+### Register a Healthcare Provider
+```clarity
+(contract-call? .Health-Data-Vault registerHealthcareInstitution 
+  "PROV-001" 
+  "City General Hospital" 
+  "MED-LIC-12345"
+  (list "CARDIO" "NEURO" "ONCOL")
+)
+```
+
+### Grant Data Access Consent
+```clarity
+(contract-call? .Health-Data-Vault grantDataAccessConsent 
+  "PAT-001" 
+  "PROV-001" 
+  u150000 
+  (list "LAB-RESULTS" "IMAGING" "PRESCRIPTIONS")
+  u2
+)
+```
+
+### Store Clinical Data
+```clarity
+(contract-call? .Health-Data-Vault storeClinicalDataRecord 
+  "REC-001"
+  "PAT-001"
+  "PROV-001"
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
+  "LAB-RESULTS"
+  true
+  "Blood work results from annual checkup"
+  u2
+)
+```
+
+### Access Clinical Data
+```clarity
+(contract-call? .Health-Data-Vault accessClinicalDataRecord 
+  "REC-001"
+  "PROV-001"
+)
+```
